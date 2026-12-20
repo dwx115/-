@@ -1,0 +1,397 @@
+import type { LevelConfig, PlantCatalogItem, PlantType, ZombieCatalogItem, ZombieType } from '../types';
+
+export const PLANT_ORDER: PlantType[] = [
+  'sunflower',
+  'peashooter',
+  'wallnut',
+  'snowpea',
+  'repeater',
+  'cherrybomb',
+  'jalapeno',
+];
+
+export const PLANT_CATALOG: Record<PlantType, PlantCatalogItem> = {
+  sunflower: {
+    type: 'sunflower',
+    name: '向日葵',
+    cost: 50,
+    cooldown: 5,
+    maxHp: 300,
+    description: '定期生产阳光，帮你种出更多植物',
+    ultDescription: '大招：立刻爆发出 +150 阳光',
+    color: '#F5B014',
+    accentColor: '#FFE866',
+  },
+  peashooter: {
+    type: 'peashooter',
+    name: '豌豆射手',
+    cost: 100,
+    cooldown: 5,
+    maxHp: 300,
+    description: '向正前方不断发射豌豆攻击僵尸',
+    ultDescription: '大招：连续发射 16 颗高速加特林豌豆',
+    color: '#46B944',
+    accentColor: '#98F068',
+  },
+  wallnut: {
+    type: 'wallnut',
+    name: '坚果墙',
+    cost: 50,
+    cooldown: 12,
+    maxHp: 1800,
+    description: '超高血量挡在最前排保护身后射手',
+    ultDescription: '大招：满血复活并披上钢铁护甲',
+    color: '#A97142',
+    accentColor: '#D6A472',
+  },
+  snowpea: {
+    type: 'snowpea',
+    name: '寒冰射手',
+    cost: 150,
+    cooldown: 7,
+    maxHp: 300,
+    description: '发射冰豌豆，减慢僵尸前进速度',
+    ultDescription: '大招：全屏冰封所有僵尸 5 秒并造成冰霜伤害',
+    color: '#34B3E4',
+    accentColor: '#A9ECFF',
+  },
+  repeater: {
+    type: 'repeater',
+    name: '双发射手',
+    cost: 200,
+    cooldown: 7,
+    maxHp: 320,
+    description: '每次连发两颗豌豆，火力加倍',
+    ultDescription: '大招：全行超级弹幕齐射 16 颗重型豌豆',
+    color: '#2F9E3C',
+    accentColor: '#7BE86B',
+  },
+  cherrybomb: {
+    type: 'cherrybomb',
+    name: '樱桃炸弹',
+    cost: 150,
+    cooldown: 18,
+    maxHp: 9999,
+    description: '种下后瞬间引爆周围 3×3 范围内的所有僵尸',
+    ultDescription: '一次性范围爆破植物',
+    color: '#D92B2B',
+    accentColor: '#FF7C7C',
+  },
+  jalapeno: {
+    type: 'jalapeno',
+    name: '火爆辣椒',
+    cost: 125,
+    cooldown: 18,
+    maxHp: 9999,
+    description: '引爆整行烈焰，清除一整条路上的僵尸',
+    ultDescription: '一次性整行灼烧植物',
+    color: '#EA4A1F',
+    accentColor: '#FFAC47',
+  },
+};
+
+export const ZOMBIE_CATALOG: Record<ZombieType, ZombieCatalogItem> = {
+  normal: {
+    type: 'normal',
+    name: '普通僵尸',
+    hp: 200,
+    armorHp: 0,
+    speed: 25,
+    biteDps: 50,
+    score: 100,
+  },
+  conehead: {
+    type: 'conehead',
+    name: '路障僵尸',
+    hp: 200,
+    armorHp: 220,
+    speed: 24,
+    biteDps: 55,
+    score: 150,
+  },
+  buckethead: {
+    type: 'buckethead',
+    name: '铁桶僵尸',
+    hp: 220,
+    armorHp: 460,
+    speed: 22,
+    biteDps: 60,
+    score: 220,
+  },
+  newspaper: {
+    type: 'newspaper',
+    name: '读报僵尸',
+    hp: 220,
+    armorHp: 140,
+    speed: 24,
+    biteDps: 65,
+    score: 180,
+  },
+  polevaulter: {
+    type: 'polevaulter',
+    name: '撑杆跳僵尸',
+    hp: 240,
+    armorHp: 0,
+    shieldHp: 0,
+    hasPole: true,
+    speed: 44,
+    biteDps: 55,
+    score: 210,
+  },
+  screendoor: {
+    type: 'screendoor',
+    name: '铁门僵尸',
+    hp: 220,
+    armorHp: 0,
+    shieldHp: 380,
+    speed: 22,
+    biteDps: 60,
+    score: 240,
+  },
+  football: {
+    type: 'football',
+    name: '橄榄球僵尸',
+    hp: 280,
+    armorHp: 560,
+    speed: 35,
+    biteDps: 75,
+    score: 300,
+  },
+  boss: {
+    type: 'boss',
+    name: '期末大Boss',
+    hp: 2200,
+    armorHp: 0,
+    speed: 14,
+    biteDps: 120,
+    score: 1000,
+    scale: 1.48,
+  },
+};
+
+export const LEVELS: LevelConfig[] = [
+  {
+    id: 1,
+    name: '第1关 · 草坪初探',
+    subtitle: '清晨阳光草坪，轻松热身练基础',
+    theme: 'day',
+    skyDropInterval: 9,
+    waves: [
+      { delayAfterPrev: 5, spawns: [{ type: 'normal', count: 2 }] },
+      { delayAfterPrev: 11, spawns: [{ type: 'normal', count: 3 }] },
+      {
+        delayAfterPrev: 12,
+        spawns: [
+          { type: 'normal', count: 2 },
+          { type: 'conehead', count: 1 },
+          { type: 'polevaulter', count: 1 },
+        ],
+      },
+      {
+        delayAfterPrev: 13,
+        isHugeWave: true,
+        spawns: [
+          { type: 'normal', count: 3 },
+          { type: 'conehead', count: 2 },
+          { type: 'screendoor', count: 1 },
+        ],
+      },
+    ],
+  },
+  {
+    id: 2,
+    name: '第2关 · 阳光午后',
+    subtitle: '撑杆跳与盾牌怪登场，用坚果护甲或爆破植物应对！',
+    theme: 'afternoon',
+    skyDropInterval: 9,
+    waves: [
+      { delayAfterPrev: 4.5, spawns: [{ type: 'normal', count: 3 }] },
+      {
+        delayAfterPrev: 11,
+        spawns: [
+          { type: 'normal', count: 2 },
+          { type: 'conehead', count: 2 },
+          { type: 'polevaulter', count: 1 },
+        ],
+      },
+      {
+        delayAfterPrev: 12,
+        spawns: [
+          { type: 'normal', count: 2 },
+          { type: 'newspaper', count: 2 },
+          { type: 'screendoor', count: 1 },
+        ],
+      },
+      {
+        delayAfterPrev: 12,
+        spawns: [
+          { type: 'conehead', count: 2 },
+          { type: 'newspaper', count: 2 },
+          { type: 'polevaulter', count: 2 },
+        ],
+      },
+      {
+        delayAfterPrev: 14,
+        isHugeWave: true,
+        spawns: [
+          { type: 'normal', count: 3 },
+          { type: 'conehead', count: 2 },
+          { type: 'screendoor', count: 2 },
+          { type: 'buckethead', count: 1 },
+        ],
+      },
+    ],
+  },
+  {
+    id: 3,
+    name: '第3关 · 夕阳攻防',
+    subtitle: '铁桶与重盾怪协同推进，寒冰配樱桃最有效！',
+    theme: 'sunset',
+    skyDropInterval: 9.5,
+    waves: [
+      { delayAfterPrev: 4.5, spawns: [{ type: 'normal', count: 3 }, { type: 'conehead', count: 1 }] },
+      {
+        delayAfterPrev: 11,
+        spawns: [
+          { type: 'conehead', count: 2 },
+          { type: 'newspaper', count: 2 },
+          { type: 'polevaulter', count: 2 },
+        ],
+      },
+      {
+        delayAfterPrev: 12,
+        spawns: [
+          { type: 'normal', count: 2 },
+          { type: 'screendoor', count: 2 },
+          { type: 'buckethead', count: 2 },
+        ],
+      },
+      {
+        delayAfterPrev: 12,
+        spawns: [
+          { type: 'conehead', count: 2 },
+          { type: 'buckethead', count: 2 },
+          { type: 'newspaper', count: 2 },
+          { type: 'polevaulter', count: 2 },
+        ],
+      },
+      {
+        delayAfterPrev: 14,
+        isHugeWave: true,
+        spawns: [
+          { type: 'normal', count: 3 },
+          { type: 'conehead', count: 2 },
+          { type: 'screendoor', count: 2 },
+          { type: 'buckethead', count: 3 },
+        ],
+      },
+    ],
+  },
+  {
+    id: 4,
+    name: '第4关 · 月夜守卫',
+    subtitle: '突击队与跃迁怪夜袭，靠向日葵和答题赚足阳光！',
+    theme: 'night',
+    skyDropInterval: 15,
+    waves: [
+      {
+        delayAfterPrev: 4.5,
+        spawns: [
+          { type: 'normal', count: 3 },
+          { type: 'conehead', count: 2 },
+          { type: 'polevaulter', count: 1 },
+        ],
+      },
+      {
+        delayAfterPrev: 11,
+        spawns: [
+          { type: 'newspaper', count: 2 },
+          { type: 'screendoor', count: 2 },
+          { type: 'buckethead', count: 2 },
+        ],
+      },
+      {
+        delayAfterPrev: 12,
+        spawns: [
+          { type: 'conehead', count: 2 },
+          { type: 'polevaulter', count: 2 },
+          { type: 'football', count: 1 },
+        ],
+      },
+      {
+        delayAfterPrev: 13,
+        spawns: [
+          { type: 'buckethead', count: 2 },
+          { type: 'screendoor', count: 2 },
+          { type: 'football', count: 2 },
+        ],
+      },
+      {
+        delayAfterPrev: 15,
+        isHugeWave: true,
+        spawns: [
+          { type: 'normal', count: 3 },
+          { type: 'polevaulter', count: 2 },
+          { type: 'screendoor', count: 2 },
+          { type: 'buckethead', count: 2 },
+          { type: 'football', count: 2 },
+        ],
+      },
+    ],
+  },
+  {
+    id: 5,
+    name: '第5关 · 期末僵王战',
+    subtitle: 'Boss 会召唤援军并震地！答对题目召唤闪电破防暴击！',
+    theme: 'boss',
+    skyDropInterval: 11,
+    waves: [
+      {
+        delayAfterPrev: 4.5,
+        spawns: [
+          { type: 'normal', count: 3 },
+          { type: 'conehead', count: 2 },
+          { type: 'polevaulter', count: 1 },
+        ],
+      },
+      {
+        delayAfterPrev: 11,
+        spawns: [
+          { type: 'conehead', count: 2 },
+          { type: 'screendoor', count: 2 },
+          { type: 'buckethead', count: 2 },
+          { type: 'newspaper', count: 2 },
+        ],
+      },
+      {
+        delayAfterPrev: 12,
+        spawns: [
+          { type: 'buckethead', count: 2 },
+          { type: 'polevaulter', count: 2 },
+          { type: 'football', count: 2 },
+        ],
+      },
+      {
+        delayAfterPrev: 13,
+        spawns: [
+          { type: 'screendoor', count: 2 },
+          { type: 'buckethead', count: 3 },
+          { type: 'football', count: 2 },
+        ],
+      },
+      {
+        delayAfterPrev: 15,
+        isHugeWave: true,
+        isBossWave: true,
+        spawns: [
+          { type: 'normal', count: 2 },
+          { type: 'polevaulter', count: 2 },
+          { type: 'screendoor', count: 2 },
+          { type: 'buckethead', count: 2 },
+          { type: 'football', count: 1 },
+          { type: 'boss', count: 1 },
+        ],
+      },
+    ],
+  },
+];
