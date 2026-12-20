@@ -323,6 +323,14 @@ export class PvzGameEngine {
     this.syncHud();
   }
 
+  public focusHudIndex(index: number): void {
+    if (this.quizActive || this.paused || this.status === 'victory' || this.status === 'defeat') return;
+    if (index < 0 || index > 10) return;
+    this.focusZone = 'hud';
+    this.hudFocusIndex = index;
+    this.syncHud();
+  }
+
   public selectPlantByType(type: PlantType): void {
     this.selectedPlant = type;
     this.shovelMode = false;

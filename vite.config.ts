@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   base: './',
   build: {
-    target: 'es2018',
+    target: ['es2017', 'chrome64'],
     outDir: 'dist',
     assetsDir: 'assets',
     sourcemap: false,

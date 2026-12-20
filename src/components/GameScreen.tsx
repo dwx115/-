@@ -69,23 +69,27 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         setHud(snapshot);
       },
       onRequestQuiz: (req) => {
-        const cur = saveRef.current;
-        const picked = pickQuestion({
-          grade: cur.grade,
-          subject: cur.subject,
-          semester: cur.semester,
-          recentIds: recentIdsRef.current,
-          wrongBook: cur.wrongBook,
-          wrongOnlyMode,
-          mixedTurnIndex: mixedTurnRef.current++,
-        });
-        recentIdsRef.current = [...recentIdsRef.current.slice(-29), picked.question.id];
-        engine.setQuizState(true, false);
-        setActiveQuiz({
-          request: req,
-          question: picked.question,
-          fromWrongBook: picked.fromWrongBook,
-        });
+        try {
+          const cur = saveRef.current;
+          const picked = pickQuestion({
+            grade: cur.grade,
+            subject: cur.subject,
+            semester: cur.semester,
+            recentIds: recentIdsRef.current,
+            wrongBook: cur.wrongBook,
+            wrongOnlyMode,
+            mixedTurnIndex: mixedTurnRef.current++,
+          });
+          recentIdsRef.current = [...recentIdsRef.current.slice(-29), picked.question.id];
+          engine.setQuizState(true, false);
+          setActiveQuiz({
+            request: req,
+            question: picked.question,
+            fromWrongBook: picked.fromWrongBook,
+          });
+        } catch {
+          engine.setQuizState(false, false);
+        }
       },
       onGameOver: (summary) => {
         if (summary.victory) {
@@ -254,11 +258,17 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
                 return (
                   <button
+                    type="button"
                     key={type}
                     className={`tv-btn seed-card ${isSelected ? 'selected' : ''} ${
                       !affordable ? 'unaffordable' : ''
                     } ${isFocused ? 'tv-focused' : ''}`}
-                    onClick={() => engineRef.current?.selectPlantByType(type)}
+                    onFocus={() => engineRef.current?.focusHudIndex(idx)}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      sound.unlock();
+                      engineRef.current?.selectPlantByType(type);
+                    }}
                   >
                     <PlantIcon type={type} size={56} />
                     <div className="seed-name">{item.name}</div>
@@ -276,41 +286,69 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
             <div className="hud-actions">
               <button
+                type="button"
                 className={`tv-btn hud-act-btn hud-quiz-btn ${
                   hud.focusZone === 'hud' && hud.hudFocusIndex === 7 ? 'tv-focused' : ''
                 }`}
-                onClick={() => engineRef.current?.requestManualQuiz()}
+                onFocus={() => engineRef.current?.focusHudIndex(7)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  e.currentTarget.blur();
+                  sound.unlock();
+                  engineRef.current?.requestManualQuiz();
+                }}
               >
                 <span style={{ fontSize: 32 }}>🧠</span>
                 <span>答题(+阳光)</span>
               </button>
 
               <button
+                type="button"
                 className={`tv-btn hud-act-btn hud-ult-btn ${hud.plantFood > 0 ? 'pulse' : ''} ${
                   hud.focusZone === 'hud' && hud.hudFocusIndex === 8 ? 'tv-focused' : ''
                 }`}
                 style={{ opacity: hud.plantFood > 0 ? 1 : 0.6 }}
-                onClick={() => engineRef.current?.triggerUltimate()}
+                onFocus={() => engineRef.current?.focusHudIndex(8)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  e.currentTarget.blur();
+                  sound.unlock();
+                  engineRef.current?.triggerUltimate();
+                }}
               >
                 <span style={{ fontSize: 30 }}>⚡</span>
                 <span>放大招 ({hud.plantFood})</span>
               </button>
 
               <button
+                type="button"
                 className={`tv-btn hud-act-btn hud-shovel-btn ${hud.shovelMode ? 'active' : ''} ${
                   hud.focusZone === 'hud' && hud.hudFocusIndex === 9 ? 'tv-focused' : ''
                 }`}
-                onClick={() => engineRef.current?.toggleShovel()}
+                onFocus={() => engineRef.current?.focusHudIndex(9)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  e.currentTarget.blur();
+                  sound.unlock();
+                  engineRef.current?.toggleShovel();
+                }}
               >
                 <span style={{ fontSize: 28 }}>🔨</span>
                 <span>铲子</span>
               </button>
 
               <button
+                type="button"
                 className={`tv-btn hud-act-btn hud-pause-btn ${
                   hud.focusZone === 'hud' && hud.hudFocusIndex === 10 ? 'tv-focused' : ''
                 }`}
-                onClick={() => engineRef.current?.setPaused(true)}
+                onFocus={() => engineRef.current?.focusHudIndex(10)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  e.currentTarget.blur();
+                  sound.unlock();
+                  engineRef.current?.setPaused(true);
+                }}
               >
                 <span style={{ fontSize: 28 }}>⏸</span>
                 <span>暂停</span>

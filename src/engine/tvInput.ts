@@ -35,40 +35,61 @@ const VALID_ACTIONS = new Set<string>([
 ]);
 
 export function mapKeyboardEventToTvAction(e: KeyboardEvent): TvKeyAction | null {
-  const key = e.key;
-  const code = e.code;
-  const legacyKeyCode = e.keyCode || e.which;
+  const key = e.key || '';
+  const code = e.code || '';
+  const legacyKeyCode = e.keyCode || e.which || 0;
 
-  if (key === 'ArrowUp' || legacyKeyCode === 19) return 'up';
-  if (key === 'ArrowDown' || legacyKeyCode === 20) return 'down';
-  if (key === 'ArrowLeft' || legacyKeyCode === 21) return 'left';
-  if (key === 'ArrowRight' || legacyKeyCode === 22) return 'right';
+  if (key === 'ArrowUp' || key === 'Up' || legacyKeyCode === 19 || legacyKeyCode === 38) return 'up';
+  if (key === 'ArrowDown' || key === 'Down' || legacyKeyCode === 20 || legacyKeyCode === 40) return 'down';
+  if (key === 'ArrowLeft' || key === 'Left' || legacyKeyCode === 21 || legacyKeyCode === 37) return 'left';
+  if (key === 'ArrowRight' || key === 'Right' || legacyKeyCode === 22 || legacyKeyCode === 39) return 'right';
 
   if (
     key === 'Enter' ||
     code === 'NumpadEnter' ||
     key === ' ' ||
     code === 'Space' ||
+    key === 'Select' ||
+    key === 'Accept' ||
+    key === 'OK' ||
+    key === 'Ok' ||
+    key === 'DPadCenter' ||
+    legacyKeyCode === 13 ||
     legacyKeyCode === 23 ||
+    legacyKeyCode === 32 ||
     legacyKeyCode === 66
   ) {
     return 'ok';
   }
 
-  if (key === 'Escape' || key === 'Backspace' || key === 'GoBack' || legacyKeyCode === 4) {
+  if (
+    key === 'Escape' ||
+    key === 'Backspace' ||
+    key === 'GoBack' ||
+    key === 'BrowserBack' ||
+    key === 'XF86Back' ||
+    legacyKeyCode === 4 ||
+    legacyKeyCode === 8 ||
+    legacyKeyCode === 27 ||
+    legacyKeyCode === 111 ||
+    legacyKeyCode === 461
+  ) {
     return 'back';
   }
 
-  if (key === 'ContextMenu' || key === 'm' || key === 'M' || legacyKeyCode === 82) {
+  if (key === 'ContextMenu' || key === 'Menu' || key === 'm' || key === 'M' || legacyKeyCode === 82 || legacyKeyCode === 93) {
     return 'menu';
   }
 
-  if (key === 'F1' || key === 'q' || key === 'Q') return 'quiz';
-  if (key === 'F2' || key === 'e' || key === 'E') return 'ult';
-  if (key === 'x' || key === 'X') return 'shovel';
+  if (key === 'F1' || key === 'q' || key === 'Q' || legacyKeyCode === 81 || legacyKeyCode === 112) return 'quiz';
+  if (key === 'F2' || key === 'e' || key === 'E' || legacyKeyCode === 69 || legacyKeyCode === 113) return 'ult';
+  if (key === 'x' || key === 'X' || legacyKeyCode === 88) return 'shovel';
 
   if (key >= '1' && key <= '7') {
     return (`digit${key}`) as TvKeyAction;
+  }
+  if (legacyKeyCode >= 49 && legacyKeyCode <= 55) {
+    return (`digit${legacyKeyCode - 48}`) as TvKeyAction;
   }
 
   return null;
@@ -110,6 +131,8 @@ export function installTvInputBridge(): () => void {
     return dispatchTvAction(rawAction as TvKeyAction);
   };
 
+  let lastOkTs = 0;
+
   const onKeyDown = (e: KeyboardEvent) => {
     const tag = (e.target as HTMLElement | null)?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -117,16 +140,47 @@ export function installTvInputBridge(): () => void {
     const action = mapKeyboardEventToTvAction(e);
     if (!action) return;
 
+    if (
+      e.repeat &&
+      (action === 'ok' ||
+        action === 'back' ||
+        action === 'menu' ||
+        action === 'quiz' ||
+        action === 'ult' ||
+        action === 'shovel')
+    ) {
+      e.preventDefault();
+      return;
+    }
+
+    // Some Android TV browsers emit both keyCode 23 (DPAD_CENTER) and 13 (Enter) for one OK press
+    if (action === 'ok') {
+      const now = Date.now();
+      if (now - lastOkTs < 65) {
+        e.preventDefault();
+        return;
+      }
+      lastOkTs = now;
+    }
+
+    // Clear stale DOM focus on buttons when navigating via D-pad so Enter doesn't trigger phantom clicks
+    if (action === 'up' || action === 'down' || action === 'left' || action === 'right') {
+      const active = document.activeElement as HTMLElement | null;
+      if (active && active !== document.body && typeof active.blur === 'function') {
+        active.blur();
+      }
+    }
+
     const handled = dispatchTvAction(action);
     if (handled || action === 'up' || action === 'down' || action === 'left' || action === 'right' || action === 'back' || action === 'ok') {
       e.preventDefault();
     }
   };
 
-  window.addEventListener('keydown', onKeyDown, { passive: false });
+  window.addEventListener('keydown', onKeyDown, true);
 
   return () => {
-    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('keydown', onKeyDown, true);
     bridgeInstalled = false;
   };
 }
@@ -138,17 +192,30 @@ export function speakEnglish(text: string, enabled = true): void {
       window.AndroidTTS.speak(text, 'en-US');
       return;
     }
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
-      window.speechSynthesis.cancel();
+    if (
+      typeof window !== 'undefined' &&
+      'speechSynthesis' in window &&
+      window.speechSynthesis &&
+      typeof window.speechSynthesis.speak === 'function' &&
+      typeof SpeechSynthesisUtterance !== 'undefined'
+    ) {
+      if (typeof window.speechSynthesis.cancel === 'function') {
+        window.speechSynthesis.cancel();
+      }
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'en-US';
       utter.rate = 0.88;
       utter.pitch = 1.05;
-      const voices = window.speechSynthesis.getVoices();
-      const enVoice =
-        voices.find((v) => v.lang.toLowerCase().startsWith('en-us')) ||
-        voices.find((v) => v.lang.toLowerCase().startsWith('en'));
-      if (enVoice) utter.voice = enVoice;
+      const voices =
+        typeof window.speechSynthesis.getVoices === 'function'
+          ? window.speechSynthesis.getVoices()
+          : [];
+      if (Array.isArray(voices)) {
+        const enVoice =
+          voices.find((v) => v && typeof v.lang === 'string' && v.lang.toLowerCase().startsWith('en-us')) ||
+          voices.find((v) => v && typeof v.lang === 'string' && v.lang.toLowerCase().startsWith('en'));
+        if (enVoice) utter.voice = enVoice;
+      }
       window.speechSynthesis.speak(utter);
     }
   } catch {

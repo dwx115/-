@@ -51,6 +51,7 @@ body,
 }
 
 .tv-safe-frame {
+  position: relative;
   width: 100%;
   height: 100%;
   padding: 30px 44px;
@@ -358,6 +359,8 @@ body,
 }
 
 .game-canvas {
+  position: relative;
+  z-index: 1;
   width: 1920px;
   height: 1080px;
   display: block;
@@ -365,6 +368,7 @@ body,
 
 .game-hud-top {
   position: absolute;
+  z-index: 15;
   top: 22px;
   left: 36px;
   right: 36px;
@@ -527,6 +531,7 @@ body,
 
 .hud-wave-strip {
   position: absolute;
+  z-index: 10;
   top: 204px;
   right: 40px;
   display: flex;
@@ -556,6 +561,7 @@ body,
 
 .boss-hp-banner {
   position: absolute;
+  z-index: 10;
   top: 204px;
   left: 40px;
   display: flex;
@@ -586,6 +592,7 @@ body,
 
 .game-bottom-bar {
   position: absolute;
+  z-index: 10;
   bottom: 20px;
   left: 40px;
   right: 40px;
@@ -602,16 +609,22 @@ body,
   color: #eefbe8;
 }
 
-/* Modal Backdrop */
+/* Modal Backdrop (avoid `inset` & `backdrop-filter` for older Xiaomi TV Chromium WebViews) */
 .modal-overlay {
   position: absolute;
-  inset: 0;
-  background: rgba(8, 16, 10, 0.78);
-  backdrop-filter: blur(4px);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(8, 16, 10, 0.84);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 50;
+  z-index: 999;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
 }
 
 /* Quiz Modal */
@@ -626,7 +639,10 @@ body,
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
-  gap: 24px;
+}
+
+.quiz-card > * + * {
+  margin-top: 22px;
 }
 
 .quiz-top-meta {
@@ -710,6 +726,7 @@ body,
 .quiz-options-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
+  grid-gap: 18px;
   gap: 18px;
 }
 
@@ -806,8 +823,11 @@ body,
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
   display: flex;
   flex-direction: column;
-  gap: 20px;
   text-align: center;
+}
+
+.dialog-card > * + * {
+  margin-top: 18px;
 }
 
 .dialog-card.wide {
@@ -823,7 +843,10 @@ body,
 .dialog-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+}
+
+.dialog-list > * + * {
+  margin-top: 14px;
 }
 
 .dialog-btn {

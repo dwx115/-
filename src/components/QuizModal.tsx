@@ -28,12 +28,18 @@ export const QuizModal: React.FC<QuizModalProps> = ({
   const [focusIdx, setFocusIdx] = useState<number>(0);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const autoCloseTimerRef = useRef<number | null>(null);
+  const openedAtRef = useRef<number>(Date.now());
 
   const hasSpeak = question.subject === 'english' && Boolean(question.speakText);
   const isAnswered = selectedIdx !== null;
   const isCorrect = isAnswered && selectedIdx === question.answerIndex;
 
   useEffect(() => {
+    openedAtRef.current = Date.now();
+    const active = document.activeElement as HTMLElement | null;
+    if (active && active !== document.body && typeof active.blur === 'function') {
+      active.blur();
+    }
     if (hasSpeak && ttsEnabled && question.speakText) {
       speakEnglish(question.speakText, true);
     }
@@ -124,6 +130,9 @@ export const QuizModal: React.FC<QuizModalProps> = ({
       }
 
       if (action === 'ok') {
+        if (Date.now() - openedAtRef.current < 240) {
+          return true;
+        }
         if (focusArea === 'speak' && question.speakText) {
           speakEnglish(question.speakText, true);
         } else {
@@ -152,7 +161,19 @@ export const QuizModal: React.FC<QuizModalProps> = ({
     question.subject === 'english' ? '英语' : question.subject === 'math' ? '数学' : '语文';
 
   return (
-    <div className="modal-overlay">
+    <div
+      className="modal-overlay"
+      style={{
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        width: '100%',
+        height: '100%',
+        zIndex: 999,
+      }}
+    >
       <div className="quiz-card">
         <div className="quiz-top-meta">
           <div className="quiz-tags">
@@ -182,8 +203,13 @@ export const QuizModal: React.FC<QuizModalProps> = ({
           </div>
           {hasSpeak && (
             <button
+              type="button"
               className={`tv-btn speak-btn ${!isAnswered && focusArea === 'speak' ? 'tv-focused' : ''}`}
-              onClick={() => question.speakText && speakEnglish(question.speakText, true)}
+              onFocus={() => setFocusArea('speak')}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                if (question.speakText) speakEnglish(question.speakText, true);
+              }}
             >
               🔊 朗读
             </button>
@@ -202,11 +228,20 @@ export const QuizModal: React.FC<QuizModalProps> = ({
 
             return (
               <button
+                type="button"
                 key={idx}
                 className={`tv-btn quiz-option-btn ${stateClass} ${
                   !isAnswered && focusArea === 'option' && focusIdx === idx ? 'tv-focused' : ''
                 }`}
-                onClick={() => submitChoice(idx)}
+                onFocus={() => {
+                  setFocusArea('option');
+                  setFocusIdx(idx);
+                }}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  if (Date.now() - openedAtRef.current < 150) return;
+                  submitChoice(idx);
+                }}
               >
                 <span className="opt-letter">{OPTION_LETTERS[idx]}</span>
                 <span>{opt}</span>
@@ -226,8 +261,10 @@ export const QuizModal: React.FC<QuizModalProps> = ({
               <div className="feedback-exp">解析：{question.explanation}</div>
             </div>
             <button
+              type="button"
               className="tv-btn continue-btn tv-focused"
-              onClick={() => {
+              onClick={(e) => {
+                e.currentTarget.blur();
                 if (autoCloseTimerRef.current !== null) {
                   window.clearTimeout(autoCloseTimerRef.current);
                 }
