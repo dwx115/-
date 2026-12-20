@@ -14,6 +14,7 @@ import {
   type PlantEntity,
   type PvzGameEngine,
 } from './engine';
+import { roundRectPath } from './canvasCompat';
 import { drawDebrisEntity, drawMonsterEntity } from './monsterRenderer';
 import { getMapImage, getMowerSprite, getPlantSprite } from './plantAndMapAssets';
 
@@ -428,7 +429,7 @@ function drawMower(
   // Body
   ctx.fillStyle = '#DC2626';
   ctx.beginPath();
-  ctx.roundRect(-28, -8, 56, 32, 10);
+  roundRectPath(ctx, -28, -8, 56, 32, 10);
   ctx.fill();
   ctx.strokeStyle = '#7F1D1D';
   ctx.lineWidth = 3;
@@ -545,7 +546,7 @@ export function drawPlantSprite(
       ctx.strokeStyle = '#EF4444';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(-10, -4, 20, 10, 3);
+      roundRectPath(ctx, -10, -4, 20, 10, 3);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#EF4444';
@@ -645,7 +646,7 @@ export function drawPlantSprite(
     // Snout
     ctx.fillStyle = headColor;
     ctx.beginPath();
-    ctx.roundRect(10, -10, 28, 22, 6);
+    roundRectPath(ctx, 10, -10, 28, 22, 6);
     ctx.fill();
     ctx.fillStyle = '#14381A';
     ctx.beginPath();

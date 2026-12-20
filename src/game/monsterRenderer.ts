@@ -1,5 +1,6 @@
 import { getMonsterName } from '../data/monsterThemes';
 import type { MonsterTheme, ZombieType } from '../types';
+import { roundRectPath } from './canvasCompat';
 import type { DebrisEntity, ZombieEntity } from './engine';
 import { drawTintedSprite, getZombieSprite } from './zombieSprites';
 
@@ -23,7 +24,7 @@ export function drawDebrisEntity(ctx: CanvasRenderingContext2D, d: DebrisEntity)
   } else if (d.kind === 'bucket') {
     ctx.fillStyle = d.theme === 'campus' ? '#3B82F6' : '#94A3B8';
     ctx.beginPath();
-    ctx.roundRect(-15, -13, 30, 26, 4);
+    roundRectPath(ctx, -15, -13, 30, 26, 4);
     ctx.fill();
     ctx.strokeStyle = '#334155';
     ctx.lineWidth = 2.5;
@@ -63,7 +64,7 @@ export function drawDebrisEntity(ctx: CanvasRenderingContext2D, d: DebrisEntity)
       d.theme === 'campus' ? '#F472B6' : d.theme === 'mecha' ? '#38BDF8' : '#8DB87A';
     ctx.fillStyle = sleeve;
     ctx.beginPath();
-    ctx.roundRect(-4, -5, 22, 10, 4);
+    roundRectPath(ctx, -4, -5, 22, 10, 4);
     ctx.fill();
     ctx.fillStyle = hand;
     ctx.beginPath();
@@ -275,7 +276,7 @@ function drawSkeletalLeg(
   if (hasPatch) {
     ctx.fillStyle = '#475569';
     ctx.beginPath();
-    ctx.roundRect(kx - 4.5, ky - 3, 9, 6, 2);
+    roundRectPath(ctx, kx - 4.5, ky - 3, 9, 6, 2);
     ctx.fill();
   }
 
@@ -422,7 +423,7 @@ function drawClassicZombieBody(ctx: CanvasRenderingContext2D, z: ZombieEntity, t
       ctx.strokeStyle = '#EF4444';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(-8, -14, 18, 9, 3);
+      roundRectPath(ctx, -8, -14, 18, 9, 3);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#EF4444';
@@ -531,7 +532,7 @@ function drawClassicZombieBody(ctx: CanvasRenderingContext2D, z: ZombieEntity, t
   if (z.type === 'football') {
     ctx.fillStyle = '#F8FAFC';
     ctx.beginPath();
-    ctx.roundRect(-24, -26, 48, 14, 7);
+    roundRectPath(ctx, -24, -26, 48, 14, 7);
     ctx.fill();
     ctx.strokeStyle = '#94A3B8';
     ctx.lineWidth = 2;
@@ -754,7 +755,7 @@ function drawClassicZombieBody(ctx: CanvasRenderingContext2D, z: ZombieEntity, t
         ctx.rotate(stage === 2 ? 0.22 : 0.1);
         ctx.fillStyle = '#F97316';
         ctx.beginPath();
-        ctx.roundRect(-21, -3, 42, 7, 3);
+        roundRectPath(ctx, -21, -3, 42, 7, 3);
         ctx.fill();
         ctx.beginPath();
         ctx.moveTo(-16, -2);
@@ -914,7 +915,7 @@ function drawClassicZombieBody(ctx: CanvasRenderingContext2D, z: ZombieEntity, t
     ctx.strokeStyle = '#94A3B8';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.roundRect(-45, -26, 28, 36, 3);
+    roundRectPath(ctx, -45, -26, 28, 36, 3);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#1E293B';
@@ -945,7 +946,7 @@ function drawClassicZombieBody(ctx: CanvasRenderingContext2D, z: ZombieEntity, t
     ctx.strokeStyle = '#334155';
     ctx.lineWidth = 3.8;
     ctx.beginPath();
-    ctx.roundRect(-46, -34, 26, 68, 4);
+    roundRectPath(ctx, -46, -34, 26, 68, 4);
     ctx.fill();
     ctx.stroke();
 
@@ -986,7 +987,7 @@ function drawClassicZombieBody(ctx: CanvasRenderingContext2D, z: ZombieEntity, t
     ctx.strokeStyle = '#92400E';
     ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.roundRect(-50, -26, 30, 38, 4);
+    roundRectPath(ctx, -50, -26, 30, 38, 4);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#DC2626';
@@ -1035,7 +1036,7 @@ function drawCampusMonsterBody(ctx: CanvasRenderingContext2D, z: ZombieEntity, t
   // Plump rounded blob monster body
   ctx.fillStyle = bodyColor;
   ctx.beginPath();
-  ctx.roundRect(-24, -44, 48, 76, 24);
+  roundRectPath(ctx, -24, -44, 48, 76, 24);
   ctx.fill();
   ctx.strokeStyle = 'rgba(30, 27, 75, 0.45)';
   ctx.lineWidth = 3;
@@ -1141,7 +1142,7 @@ function drawCampusMonsterBody(ctx: CanvasRenderingContext2D, z: ZombieEntity, t
     ctx.strokeStyle = '#92400E';
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.roundRect(-45, -32, 26, 62, 4);
+    roundRectPath(ctx, -45, -32, 26, 62, 4);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#F8FAFC';
@@ -1221,7 +1222,7 @@ function drawMechaMonsterBody(ctx: CanvasRenderingContext2D, z: ZombieEntity, t:
   ctx.strokeStyle = '#94A3B8';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.roundRect(-21, -24, 42, 42, 8);
+  roundRectPath(ctx, -21, -24, 42, 42, 8);
   ctx.fill();
   ctx.stroke();
 
@@ -1235,14 +1236,14 @@ function drawMechaMonsterBody(ctx: CanvasRenderingContext2D, z: ZombieEntity, t:
   // Mech head / Alien dome
   ctx.fillStyle = hullColor;
   ctx.beginPath();
-  ctx.roundRect(-19, -58, 38, 30, 10);
+  roundRectPath(ctx, -19, -58, 38, 30, 10);
   ctx.fill();
   ctx.stroke();
 
   // Glowing visor
   ctx.fillStyle = '#0F172A';
   ctx.beginPath();
-  ctx.roundRect(-15, -49, 26, 12, 4);
+  roundRectPath(ctx, -15, -49, 26, 12, 4);
   ctx.fill();
   ctx.fillStyle = visorColor;
   ctx.fillRect(-13, -45, 22, 4);
@@ -1296,7 +1297,7 @@ function drawMechaMonsterBody(ctx: CanvasRenderingContext2D, z: ZombieEntity, t:
     ctx.strokeStyle = '#7DD3FC';
     ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.roundRect(-45, -36, 22, 70, 8);
+    roundRectPath(ctx, -45, -36, 22, 70, 8);
     ctx.fill();
     ctx.stroke();
   }
@@ -1408,7 +1409,7 @@ export function drawThemePreview(
 
     ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
     ctx.beginPath();
-    ctx.roundRect(item.x - 56, h - 28, 112, 22, 8);
+    roundRectPath(ctx, item.x - 56, h - 28, 112, 22, 8);
     ctx.fill();
 
     ctx.fillStyle = '#FFF9EA';

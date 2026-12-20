@@ -66,17 +66,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     let raf = 0;
     let lastDraw = 0;
     const animatePreview = (now: number) => {
+      raf = window.requestAnimationFrame(animatePreview);
       if (now - lastDraw >= 33) {
         lastDraw = now;
         const canvas = previewCanvasRef.current;
         if (canvas) {
           const ctx = canvas.getContext('2d');
           if (ctx) {
-            drawThemePreview(ctx, save.monsterTheme, canvas.width, canvas.height, now / 1000);
+            try {
+              drawThemePreview(ctx, save.monsterTheme, canvas.width, canvas.height, now / 1000);
+            } catch {
+              // Keep preview loop alive on legacy TV WebViews
+            }
           }
         }
       }
-      raf = window.requestAnimationFrame(animatePreview);
     };
     raf = window.requestAnimationFrame(animatePreview);
     return () => window.cancelAnimationFrame(raf);

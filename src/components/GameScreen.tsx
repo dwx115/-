@@ -104,14 +104,18 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
     let renderRaf = 0;
     const renderLoop = () => {
+      renderRaf = window.requestAnimationFrame(renderLoop);
       const canvas = canvasRef.current;
       if (canvas) {
         const ctx = canvas.getContext('2d');
         if (ctx) {
-          renderPvzCanvas(ctx, engine);
+          try {
+            renderPvzCanvas(ctx, engine);
+          } catch {
+            // Keep render loop alive if any single draw call fails on legacy TV WebViews
+          }
         }
       }
-      renderRaf = window.requestAnimationFrame(renderLoop);
     };
     renderRaf = window.requestAnimationFrame(renderLoop);
 
