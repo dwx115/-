@@ -3,7 +3,16 @@ name: Build Xiaomi TV APK
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: '可选：填写版本号（如 v1.0.0）将同步发布到 GitHub Releases'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -18,9 +27,10 @@ jobs:
           node-version: '24'
           cache: 'npm'
 
-      - name: Install dependencies & sync TV assets
+      - name: Install dependencies, verify banks & sync TV assets
         run: |
           npm ci
+          npm run verify:banks
           npm run build:tv
 
       - name: Setup Java 17
@@ -40,8 +50,53 @@ jobs:
       - name: Build Debug APK
         run: gradle -p android-tv assembleDebug
 
+      - name: Prepare APK filename
+        id: apk
+        env:
+          INPUT_TAG: ${{ inputs.release_tag }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          else
+            TAG="dev-${GITHUB_SHA::7}"
+          fi
+          APK_FILE="pvz-study-xiaomi-tv-${TAG}.apk"
+          cp android-tv/app/build/outputs/apk/debug/app-debug.apk "$APK_FILE"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "file=${APK_FILE}" >> "$GITHUB_OUTPUT"
+
       - name: Upload Xiaomi TV APK Artifact
         uses: actions/upload-artifact@v6
         with:
           name: pvz-study-xiaomi-tv-debug-apk
-          path: android-tv/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ steps.apk.outputs.file }}
+
+      - name: Publish APK to GitHub Releases
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.apk.outputs.tag }}
+          APK_FILE: ${{ steps.apk.outputs.file }}
+        run: |
+          cat <<'EOF' > release-notes.md
+          ## 小米电视版安装包（APK）
+
+          直接下载下方 `.apk` 文件拷贝到 U 盘，插到小米电视安装即可离线游玩！
+
+          ### 本版本亮点
+          - **2026 年新版小学 1–6 年级全学段同步题库**：英语外研版（2026新课标 Unit 1–6 + 原生 TTS 朗读）、数学北京师大版（2026新版 + 综合实践 + 动态生成器）、语文人教统编版（2026新修订）。
+          - **高清手绘植物、僵尸、割草机与 3 套昼夜草坪地图** + 3 套可切换怪物模板。
+          - **小米电视遥控器专属适配**：方向键 + 确认键 + 返回键全流程操作，支持轻松模式与经典塔防双模式。
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_FILE" --clobber
+          else
+            gh release create "$TAG" "$APK_FILE" \
+              --title "植物大战僵尸·学科大作战（小米电视版） ${TAG}" \
+              --notes-file release-notes.md \
+              --latest
+          fi
